@@ -47,7 +47,7 @@ Estas tablas y modelos existen para que el siguiente equipo construya las funcio
 | Roles y permisos | `roles`, `permissions`, `role_permissions`, `user_roles`, middlewares `requireRole` y `requirePermission` (ver `docs/PERMISSIONS.md`) | Asignación de roles desde el panel de administración (el panel de categorías y etiquetas ya usa los permisos `categories:manage` y `tags:manage`). |
 | Documentos | `document_types`, `user_documents` (incluye `support_path`), CRUD propio y soportes en `/profile/documents` | Verificación por administrador (`documents:verify`).
 | Ubicaciones | `countries`, `departments`, `cities`, `user_addresses` | Selectores dependientes y gestión de direcciones. |
-| Etiquetas | `tags`, `publication_tags` | Filtros y páginas por etiqueta (el selector de etiquetas al crear y editar publicaciones y su visualización en el feed y el detalle ya están implementados, igual que la gestión de etiquetas en el panel de administración). |
+| Etiquetas | `tags`, `publication_tags` | Sin trabajo pendiente: las páginas y filtros en `/tags/:slug` ya están implementados. |
 | Favoritos | `favorites` | Botón guardar/quitar y listado de favoritos. |
 | Notificaciones | `notifications` | Centro de notificaciones y creación al recibir interacciones. |
 | Moderación | `reports` | Cola de revisión para moderadores: listar pendientes, aprobar o descartar (la creación de reportes ya está implementada). |
@@ -112,7 +112,7 @@ npm run lint
 1. ~~Middleware de autorización por rol/permiso y pruebas de acceso.~~ (hecho, ver `docs/PERMISSIONS.md`)
 2. Panel de administración para roles, categorías, etiquetas y reportes.
 3. Cola de revisión de reportes: listar pendientes, aprobar o descartar.
-4. ~~Etiquetas en publicaciones~~ (hecho: selector al crear y editar, y visualización en el feed y el detalle). Pendiente: filtros por etiqueta.
+4. ~~Etiquetas en publicaciones~~ (hecho: selector al crear y editar, y visualización en el feed y el detalle). Hecho también: filtros por etiqueta en `/tags/:slug`.
 5. Favoritos con listado en el perfil.
 
 ### Prioridad media
