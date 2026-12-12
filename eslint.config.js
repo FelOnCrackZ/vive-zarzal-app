@@ -13,6 +13,7 @@ export default [
         Buffer: 'readonly',
         URL: 'readonly',
         setTimeout: 'readonly',
+        setInterval: 'readonly',
         document: 'readonly',
         window: 'readonly',
         fetch: 'readonly',

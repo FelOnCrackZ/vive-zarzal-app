@@ -68,3 +68,19 @@ SMTP_PASS=
 
 # URL base para armar el enlace de restablecimiento
 APP_URL=http://localhost:3377
+
+# =====================================================
+# RATE LIMITING (login y registro)
+# =====================================================
+
+# false desactiva el límite de intentos en /login y /register
+RATE_LIMIT_ENABLED=true
+# Ventana de tiempo en minutos
+RATE_LIMIT_WINDOW_MINUTES=15
+# Intentos máximos por IP dentro de la ventana
+RATE_LIMIT_IP_MAX=20
+# Intentos máximos por cuenta (usuario o correo) dentro de la ventana
+RATE_LIMIT_ACCOUNT_MAX=5
+# Cuántos proxies hay delante de la app (0 = ninguno). Con Render, Nginx, etc. poner 1
+# para que la IP que se cuenta sea la real y no la del proxy.
+TRUST_PROXY_HOPS=0
