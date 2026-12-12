@@ -424,4 +424,21 @@ test('CSRF: formularios multipart', async (t) => {
       1
     );
   });
+  await t.test('acepta el campo _csrf dentro del cuerpo, como lo envía el navegador', async () => {
+    const browser = createBrowser();
+    await registerAndLogin(browser);
+    const { html, token } = await openPage(browser, '/publications/new');
+    const action = html.match(/action="(\/publications\?_csrf=[a-f0-9]{64})"/)[1];
+
+    const body = multipart(`Multipart con campo ${suffix}`);
+    body.set('_csrf', token);
+
+    const response = await browser.send(action, { method: 'POST', body });
+
+    assert.equal(response.status, 302);
+    assert.equal(
+      await Publication.count({ where: { title: `Multipart con campo ${suffix}` } }),
+      1
+    );
+  });
 });
