@@ -1,39 +1,63 @@
 services:
-
   food-forum-db:
-    image: postgres:17
+    image: postgres:17-alpine
     container_name: food-forum-db
-    restart: always
-
+    restart: unless-stopped
     environment:
-      POSTGRES_DB: ${DB_NAME}
-      POSTGRES_USER: ${DB_USER}
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
-
+      POSTGRES_DB: ${DB_NAME:-food_forum}
+      POSTGRES_USER: ${DB_USER:-food_forum_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-local_dev_password}
     ports:
-      - "5432:5432"
-
+      - "${DB_PORT:-5432}:5432"
     volumes:
       - food_forum_db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER:-food_forum_user} -d${DB_NAME:-food_forum}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - food-forum-network
 
+  food-forum-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: food-forum-app
+    restart: unless-stopped
+    depends_on:
+      food-forum-db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: development
+      APP_PORT: ${APP_PORT:-3377}
+      DB_DIALECT: postgres
+      DB_HOST: food-forum-db
+      DB_PORT: 5432
+      DB_NAME: ${DB_NAME:-food_forum}
+      DB_USER: ${DB_USER:-food_forum_user}
+      DB_PASSWORD: ${DB_PASSWORD:-local_dev_password}
+      AUTH_APP_JWT_SECRET_KEY: ${AUTH_APP_JWT_SECRET_KEY:-development-only-secret-change-this-value}
+    ports:
+      - "${APP_PORT:-3377}:3377"
+    volumes:
+      - ./src:/app/src
+    command: ["sh", "-c", "npm run migrations:run && npm run seeds:run || true && npm run dev"]
     networks:
       - food-forum-network
 
   pgadmin:
     image: dpage/pgadmin4:latest
     container_name: food-forum-pgadmin
-    restart: always
-
+    restart: unless-stopped
     environment:
-      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
-      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
-
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL:-admin@vivezarzal.local}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD:-admin1234}
     ports:
       - "8080:80"
-
     depends_on:
-      - food-forum-db
-
+      food-forum-db:
+        condition: service_healthy
     networks:
       - food-forum-network
 
