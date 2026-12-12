@@ -391,6 +391,38 @@ El detalle de pendientes y la guía de continuidad están en [`docs/HANDOFF.md`]
 * [`docs/DATABASE.md`](docs/DATABASE.md): catálogo de tablas, relaciones, convenciones y cómo extender el esquema.
 * [`docs/HANDOFF.md`](docs/HANDOFF.md): estado actual, arquitectura, pendientes y checklist para el equipo entrante.
 
+## Pruebas end-to-end (Playwright)
+
+Las pruebas de `e2e/` abren la aplicación en un navegador real (Chromium) y
+recorren los flujos principales: registro e inicio de sesión, publicaciones
+(plato, receta y etiquetas), interacciones (me gusta, favoritos, calificación y
+comentarios), perfil, portada y búsqueda, reportes y panel de administración.
+
+### Requisitos
+
+- PostgreSQL en marcha (`docker compose up -d`) con migraciones y seeders
+  aplicados (`npm run test:setup`).
+- Navegador de Playwright, solo la primera vez: `npm run test:e2e:install`.
+
+### Comandos
+
+| Comando | Qué hace |
+| --- | --- |
+| `npm run test:e2e` | Ejecuta todas las pruebas en modo headless |
+| `npm run test:e2e:ui` | Abre el modo interactivo de Playwright |
+| `npx playwright test e2e/auth.spec.js` | Ejecuta un solo archivo |
+| `npx playwright show-report` | Abre el reporte HTML de la última corrida |
+
+### Cómo funciona
+
+- Playwright levanta la aplicación solo (`node src/app.js`) en el puerto 3399,
+  para no chocar con `npm run dev`. Usa la base de datos del `.env`.
+- Cada prueba crea sus propios usuarios, con nombre `e2e...`. Al terminar
+  la corrida, `e2e/global-teardown.js` borra esos usuarios y todo lo que crearon.
+- Las pruebas se ejecutan de una en una porque comparten la base de datos.
+- Si una prueba falla, `test-results/` guarda captura y traza para revisarla.
+
+
 ## Licencia
 
 Distribuido bajo la licencia MIT. Consulta el archivo [`LICENSE`](LICENSE) para más información.

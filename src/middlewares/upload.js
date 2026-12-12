@@ -5,6 +5,7 @@ import {
   DEFAULT_UPLOADS_DIR,
   getImageStorage,
 } from '../storage/imageStorage.js';
+import { CSRF_FIELD } from '../utils/csrf.js';
 
 export const uploadsDir = DEFAULT_UPLOADS_DIR;
 
@@ -48,6 +49,12 @@ export const uploadPublicationImage = (req, res, next) => {
   uploadMiddleware(req, res, (err) => {
     if (err) {
       return next(err);
+    }
+
+    // multer deja los campos del multipart en req.body. El token CSRF ya se
+    // verificó con el de la URL (middlewares/csrf.js) y no debe llegar a Joi.
+    if (req.body && CSRF_FIELD in req.body) {
+      delete req.body[CSRF_FIELD];
     }
 
     if (req.file) {

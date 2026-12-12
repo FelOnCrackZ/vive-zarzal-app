@@ -18,12 +18,15 @@
   "engines": {
     "node": ">=18"
   },
-"scripts": {
+  "scripts": {
     "start": "node src/app.js",
     "dev": "nodemon src/app.js",
-    "lint": "eslint src tests",
+    "lint": "eslint src tests e2e playwright.config.js",
     "test": "node --test --test-concurrency=1 tests/*.test.js",
     "test:setup": "npm run migrations:run && npm run seeds:run",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:install": "playwright install chromium",
     "env-var": "cp ./env/.envExample ./.env && echo \"environment variables injected\"",
     "migrations:generate": "sequelize-cli migration:generate --config src/db/config.cjs --migrations-path src/db/migrations --name",
     "migrations:run": "sequelize-cli db:migrate --config src/db/config.cjs --migrations-path src/db/migrations --models-path src/db/models --seeders-path src/db/seeders",
@@ -51,6 +54,7 @@
     "sequelize": "^6.37.3"
   },
   "devDependencies": {
+    "@playwright/test": "^1.66.0",
     "eslint": "^10.5.0",
     "nodemon": "^3.1.14",
     "sequelize-cli": "^6.6.2"
