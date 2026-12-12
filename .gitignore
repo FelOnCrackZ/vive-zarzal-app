@@ -225,5 +225,11 @@ src/public/uploads/*
 # User document supports (sensitive, never public)
 /storage/
 
+# Playwright (pruebas end-to-end)
+/test-results/
+/playwright-report/
+/blob-report/
+/playwright/.cache/
+
 # End of https://www.toptal.com/developers/gitignore/api/windows,macos,linux,node
 
