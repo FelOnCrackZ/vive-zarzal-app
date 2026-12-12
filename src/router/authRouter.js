@@ -10,13 +10,14 @@ import {
   showRegister,
   showResetPassword,
 } from '../controllers/authController.js';
+import { loginRateLimit, registerRateLimit } from '../middlewares/rateLimit.js';
 
 export const authRouter = Router();
 
 authRouter.get('/login', showLogin);
-authRouter.post('/login', login);
+authRouter.post('/login', loginRateLimit, login);
 authRouter.get('/register', showRegister);
-authRouter.post('/register', register);
+authRouter.post('/register', registerRateLimit, register);
 authRouter.get('/forgot-password', showForgotPassword);
 authRouter.post('/forgot-password', forgotPassword);
 authRouter.get('/reset-password', showResetPassword);

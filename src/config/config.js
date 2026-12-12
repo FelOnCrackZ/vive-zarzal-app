@@ -2,6 +2,12 @@ import dotenv from 'dotenv';
 
 dotenv.config();
 
+// Número positivo desde una variable de entorno; si falta o no sirve, usa el valor por defecto.
+const positiveNumber = (value, fallback) => {
+  const number = Number(value);
+  return Number.isFinite(number) && number > 0 ? number : fallback;
+};
+
 export const config = {
   env: process.env.NODE_ENV || 'development',
 
@@ -25,4 +31,25 @@ export const config = {
   jwtExpiresIn: process.env.AUTH_APP_JWT_EXPIRES_IN || '24h',
 
   uploadMaxSizeMb: Number(process.env.UPLOAD_MAX_SIZE_MB) || 5,
+
+  // Cuántos proxies hay delante de la app (0 = ninguno). Con proxy (Render,
+  // Nginx...) hay que indicarlo para que req.ip sea la IP real del visitante.
+  trustProxyHops: Math.floor(Number(process.env.TRUST_PROXY_HOPS)) || 0,
+
+  // Límite de intentos en /login y /register. Se leen en cada petición
+  // (getters) para poder cambiarlos desde las pruebas.
+  rateLimit: {
+    get enabled() {
+      return process.env.RATE_LIMIT_ENABLED !== 'false';
+    },
+    get windowMs() {
+      return positiveNumber(process.env.RATE_LIMIT_WINDOW_MINUTES, 15) * 60 * 1000;
+    },
+    get ipMax() {
+      return Math.floor(positiveNumber(process.env.RATE_LIMIT_IP_MAX, 20));
+    },
+    get accountMax() {
+      return Math.floor(positiveNumber(process.env.RATE_LIMIT_ACCOUNT_MAX, 5));
+    },
+  },
 };

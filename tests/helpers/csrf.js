@@ -1,5 +1,10 @@
 import { csrfTokenFor } from '../../src/utils/csrf.js';
 
+// El límite de intentos de /login y /register se apaga en las pruebas: casi todas
+// usan la misma IP y hacen muchos logins. tests/rateLimit.test.js lo enciende
+// con límites pequeños.
+process.env.RATE_LIMIT_ENABLED = 'false';
+
 // Valor fijo de la cookie csrf para las pruebas: así todas las peticiones
 // llevan una cookie y su token (encabezado x-csrf-token) sin tener que pasar
 // primero por una página.
